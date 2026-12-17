@@ -8,6 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q "GD4D-android-project (1).zip"
+      - run: cp gd4d.html gd4d-android/app/src/main/assets/gd4d.html
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

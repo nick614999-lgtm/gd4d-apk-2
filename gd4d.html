@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>GD 4D 趋势分析</title>
+<meta name="claude:search" content="GD Lotto（Grand Dragon 4D）号码趋势分析工具。粘贴最近10期开奖号码（头奖、二奖、三奖、特别奖、安慰奖），统计各位数字频率，并用淘汰制从风险、趋势匹配度、独特性三个维度推荐三注号码。仅供娱乐参考。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a64;--ac:#b3261e;--bd:#e2e0d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151514;--card:#212120;--tx:#eeede8;--mut:#9c9b94;--ac:#ff8a80;--bd:#34332f}}
+:root[data-theme="dark"]{--bg:#151514;--card:#212120;--tx:#eeede8;--mut:#9c9b94;--ac:#ff8a80;--bd:#34332f}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding:12px}
+h1{font-size:19px;margin:4px 0 10px}h2{font-size:15px;margin:0 0 8px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+textarea,input{width:100%;box-sizing:border-box;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:15px}
+textarea{height:90px}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:15px;margin:6px 6px 0 0}
+button.s{background:var(--bd);color:var(--tx)}
+.m{color:var(--mut);font-size:13px}
+.n{font:700 28px/1 ui-monospace,Menlo,monospace;letter-spacing:4px;color:var(--ac)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
+.row:first-of-type{border-top:0}
+.bars{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;align-items:end;height:56px}
+.bars i{display:block;background:var(--ac);opacity:.75;border-radius:2px 2px 0 0}
+.lab{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;text-align:center;font-size:11px;color:var(--mut)}
+.w{overflow-x:auto}
+</style>
+</head>
+<body>
+<h1>GD 4D 号码趋势分析</h1>
+
+<div class="c">
+<h2>① 开奖数据（最近20期）</h2>
+<button id="auto">自动抓取最新20期</button> <span class="m" id="as"></span>
+<p class="m">也可手动导入：</p>
+<p class="m">每次粘贴一期：把该期开奖页面的号码整段复制进来（头奖、二奖、三奖、10个特别奖、10个安慰奖共23个4位数）。</p>
+<input id="dt" placeholder="日期（可选），如 2026-12-15">
+<textarea id="tx" placeholder="在此粘贴一期的号码…"></textarea>
+<button id="add">添加这一期</button><button class="s" id="clr">清空全部</button>
+<p class="m" id="st"></p>
+<div id="list"></div>
+</div>
+
+<div class="c">
+<h2>② 趋势统计</h2>
+<div id="stat" class="m">请先添加数据。</div>
+</div>
+
+<div class="c">
+<h2>③ 淘汰制推荐三注</h2>
+<span class="m">近期加权</span> <select id="dc" style="background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:15px"><option value="1">关闭</option><option value="0.93">轻</option><option value="0.85" selected>中</option><option value="0.75">强</option></select><br>
+<button id="go">开始分析</button>
+<div id="res" class="m">需要至少 3 期数据。</div>
+</div>
+
+<div class="c">
+<h2>④ 排列组合（Permutation）分析</h2>
+<p class="m">输入一个4位号码，列出它的全部不同排列：全不同24注、一对12注、两对6注、三同4注。</p>
+<input id="pn" inputmode="numeric" maxlength="4" placeholder="如 1234">
+<div style="margin:6px 0"><button class="s" data-k="0">取推荐1</button><button class="s" data-k="1">取推荐2</button><button class="s" data-k="2">取推荐3</button></div>
+<div style="display:flex;gap:8px;align-items:center"><span class="m">下注</span><select id="pk" style="background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:15px"><option value="4">4注</option><option value="6">6注</option><option value="12">12注</option><option value="24" selected>24注</option></select><span class="m">总预算</span><input id="pb" inputmode="numeric" value="100" style="width:90px"></div>
+<button id="pgo">计算排列</button>
+<div id="pr" class="m"></div>
+</div>
+
+<p class="m">数据来源：4dlivetoday.com（CC BY 4.0，整理自各运营商官网）。<br>声明：每期开奖是相互独立的随机事件，任何历史统计都无法提高中奖概率。本工具仅作号码整理与娱乐参考，请理性购彩。</p>
+
+<script>
+var K='gd4d_v1',D=[];
+try{D=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){D=[]}
+function save(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
+function $(i){return document.getElementById(i)}
+
+function render(){
+  $('st').textContent='已存 '+D.length+' / 20 期';
+  $('list').innerHTML=D.map(function(d,i){
+    return '<div class="row"><span><b>'+d.label+'</b><br><span class="m">头奖 '+d.n[0]+' · 二奖 '+d.n[1]+' · 三奖 '+d.n[2]+' · 共'+d.n.length+'个</span></span><button class="s" data-i="'+i+'">删除</button></div>';
+  }).join('');
+  [].forEach.call(document.querySelectorAll('#list button'),function(b){
+    b.onclick=function(){D.splice(+b.dataset.i,1);save();render();stats()};
+  });
+  stats();
+}
+
+$('add').onclick=function(){
+  var raw=$('tx').value.trim();
+  if(raw[0]=='{'){try{fromJSON(JSON.parse(raw));$('tx').value='';return}catch(e){$('st').textContent='JSON 格式无法识别。';return}}
+  var m=$('tx').value.match(/(?<!\d)\d{4}(?!\d)/g)||[];
+  if(m.length<3){$('st').textContent='没有识别到足够的4位数号码，请检查。';return}
+  var lab=$('dt').value.trim()||('第'+(D.length+1)+'期');
+  D.unshift({label:lab,n:m.slice(0,23)});
+  D=D.slice(0,20);save();
+  $('tx').value='';$('dt').value='';render();
+};
+$('clr').onclick=function(){D=[];save();render()};
+
+function all(){var a=[];D.forEach(function(d){a=a.concat(d.n)});return a}
+
+function freq(){
+  var f=[0,1,2,3].map(function(){return Array(10).fill(0)});
+  var dc=+($('dc')?$('dc').value:0.85),ws=[],sw=0,sl=0;
+  D.forEach(function(d,i){var w=Math.pow(dc,i);ws.push(w);sw+=w*d.n.length;sl+=d.n.length});
+  var kk=sl/sw;
+  D.forEach(function(d,i){d.n.forEach(function(s){for(var p=0;p<4;p++)f[p][+s[p]]+=ws[i]*kk})});
+  return f;
+}
+
+function stats(){
+  var a=all();
+  if(!a.length){$('stat').textContent='请先添加数据。';return}
+  var f=freq(),h='<p>共 '+a.length+' 个号码。各位数字出现次数（柱高=加权次数，越近的期数权重越大）：</p><div class="w">';
+  var names=['千位','百位','十位','个位'];
+  for(var p=0;p<4;p++){
+    var mx=Math.max.apply(null,f[p]);
+    var top=f[p].map(function(v,i){return[i,v]}).sort(function(x,y){return y[1]-x[1]});
+    h+='<div style="margin:8px 0"><b>'+names[p]+'</b> <span class="m">热：'+top.slice(0,3).map(function(x){return x[0]}).join(',')+'　冷：'+top.slice(-3).reverse().map(function(x){return x[0]}).join(',')+'</span><div class="bars">'+
+      f[p].map(function(v){return '<i style="height:'+Math.max(4,v/mx*100)+'%"></i>'}).join('')+'</div><div class="lab">'+
+      [0,1,2,3,4,5,6,7,8,9].map(function(x){return '<span>'+x+'</span>'}).join('')+'</div></div>';
+  }
+  $('stat').innerHTML=h+'</div>';
+}
+
+function risk(s){ // 0 = 最好, 越大越冒险
+  var d=s.split('').map(Number),r=0,sum=d[0]+d[1]+d[2]+d[3];
+  var cnt={};d.forEach(function(x){cnt[x]=(cnt[x]||0)+1});
+  var mc=Math.max.apply(null,Object.values(cnt));
+  if(mc==4)r+=1;else if(mc==3)r+=.5;
+  if(sum<8||sum>28)r+=.4;
+  var up=1,dn=1;for(var i=0;i<3;i++){if(d[i+1]-d[i]!=1)up=0;if(d[i]-d[i+1]!=1)dn=0}
+  if(up||dn)r+=.6;
+  if(d[0]==d[1]&&d[2]==d[3])r+=.3;
+  var odd=d.filter(function(x){return x%2}).length;
+  if(odd==0||odd==4)r+=.2;
+  return r;
+}
+
+function pick(){
+  var a=all(),f=freq(),seen={};a.forEach(function(s){seen[s]=1});
+  var tot=a.length,log=[],pool=[];
+  for(var i=0;i<10000;i++)pool.push(('000'+i).slice(-4));
+  log.push('起始候选：'+pool.length);
+  pool=pool.filter(function(s){return!seen[s]});
+  log.push('第1轮 剔除已在近期出现：剩 '+pool.length);
+  pool=pool.filter(function(s){return risk(s)<=.35});
+  log.push('第2轮 剔除高风险结构（全同、连号、极端和值等）：剩 '+pool.length);
+  var mxs=0;
+  pool.forEach(function(s){
+    var t=0;for(var p=0;p<4;p++)t+=f[p][+s[p]]/tot;
+    s_t[s]=t;if(t>mxs)mxs=t;
+  });
+  pool.sort(function(x,y){return s_t[y]-s_t[x]});
+  pool=pool.slice(0,Math.ceil(pool.length*.3));
+  log.push('第3轮 保留趋势匹配度前30%：剩 '+pool.length);
+  var mn=Math.min.apply(null,pool.map(function(s){return s_t[s]})),rg=(mxs-mn)||1;
+  var sc=pool.map(function(s){
+    var d=s.split('').map(Number),u=new Set(d).size,sum=d[0]+d[1]+d[2]+d[3];
+    var trend=(s_t[s]-mn)/rg;
+    var rk=1-Math.min(1,risk(s)/.35);
+    // 独特性：与近期号码相近度越低越好；数字不重复；避开热门吉祥号
+    var near=0;a.forEach(function(x){var m=0;for(var p=0;p<4;p++)if(x[p]==s[p])m++;if(m>=3)near++});
+    var uni=(u/4)*.5+Math.max(0,1-near/6)*.5;
+    if(/8|6|9/.test(s)&&/(.)\1/.test(s))uni-=.1;
+    return{s:s,trend:trend,risk:rk,uni:Math.max(0,uni),tot:trend*.4+rk*.3+Math.max(0,uni)*.3};
+  }).sort(function(x,y){return y.tot-x.tot});
+  var out=[];
+  for(var i=0;i<sc.length&&out.length<3;i++){
+    var ok=out.every(function(o){var m=0;for(var p=0;p<4;p++)if(o.s[p]==sc[i].s[p])m++;return m<=1});
+    if(ok)out.push(sc[i]);
+  }
+  log.push('第4轮 三维综合裁决（趋势40%+风险30%+独特性30%），且三注互相差异≥3位');
+  return{out:out,log:log};
+}
+var s_t={};
+
+$('go').onclick=function(){
+  if(D.length<3){$('res').textContent='至少需要 3 期数据。';return}
+  var r=pick(),pc=function(x){return Math.round(x*100)};LAST=r.out;
+  $('res').innerHTML=r.log.map(function(l){return '<div>• '+l+'</div>'}).join('')+
+   r.out.map(function(o,i){
+    return '<div class="row"><div><div class="m">推荐 '+(i+1)+'</div><div class="n">'+o.s+'</div></div>'+
+     '<div class="m" style="text-align:right">趋势 '+pc(o.trend)+'<br>安全 '+pc(o.risk)+'<br>独特 '+pc(o.uni)+'</div></div>';
+   }).join('');
+};
+var API='https://4dlivetoday.com/api/v1/operators/gd?limit=20';
+var SNAP=['2026-12-15|0740 7157 4692 0350 9879 4721 0513 3868 9166 2951 1113 0048 4822 6323 0771 6092 1505 4297 7158 4792 8659 6568 3793',
+'2026-12-14|0194 2834 4030 0927 9462 3524 4316 4511 8465 8912 7430 9596 1436 8139 0042 4788 9304 8855 5935 4518 6218 9264 2475',
+'2026-12-13|0953 2587 5370 2273 9196 0161 6522 0499 2022 4877 1687 3305 4116 7924 3823 8388 5488 0239 6286 9558 1524 4314 4217',
+'2026-12-12|5983 0855 0686 1874 8145 9171 6404 0707 5532 6024 7807 4603 9533 3803 6846 8156 6044 7937 1402 0097 7172 1215 1838',
+'2026-12-11|4667 4765 9746 7920 0990 6017 2433 0055 6642 9630 7046 8662 7350 5838 1838 8749 9485 1993 7992 5141 8934 7057 1176',
+'2026-12-10|2324 4796 2870 1417 8825 8999 8778 0380 2925 0784 6205 2020 5474 8471 5232 9165 4379 3731 9911 4499 0908 9647 7990',
+'2026-12-09|8950 9166 3065 0972 3559 6203 6541 3331 8011 0623 2548 9692 9716 0045 9240 6254 6093 2697 0680 8689 3313 2120 6863',
+'2026-12-08|0117 3781 3205 6008 5095 8684 1702 5031 9070 1428 3715 6947 1461 9900 2670 2077 8933 5239 7054 5102 3635 4100 7293',
+'2026-12-07|0224 5603 3611 4771 4610 3059 1935 4236 5286 8360 8440 1660 6145 4382 8733 7444 4604 5308 6462 5866 5282 7419 2965',
+'2026-12-06|6572 3679 5445 9360 9695 1586 8755 3886 2359 4408 5008 4141 0226 4705 4050 2328 3403 7114 5690 4725 0475 7127 8913',
+'2026-12-05|6629 3715 2169 7079 1389 6784 4864 8419 9707 2557 6645 2536 1981 9380 7108 0405 1652 8790 1555 4597 9622 3479 9854',
+'2026-12-04|4740 0701 7463 8811 6473 7965 9661 5915 1594 6556 4239 6593 5217 4891 3069 9885 9565 5160 6516 4578 1179 6849 1134',
+'2026-12-03|1647 9495 1146 4803 8330 3035 5127 6120 6365 0531 9547 8615 8603 8817 7835 0217 9822 2130 2286 2852 9432 7618 6455',
+'2026-12-02|5242 4072 5443 8961 9090 0383 1740 4023 6394 2410 8516 1843 4333 8317 4035 2150 0797 7974 8845 5025 2609 6501 3704',
+'2026-12-01|9013 5610 1649 7271 9540 2571 1216 1159 0548 8113 4059 1832 1781 1058 2232 5326 3771 1510 7400 6505 4994 6743 4093',
+'2026-11-30|8763 8657 1292 4627 8508 0299 4344 6854 2340 4466 6122 2552 8609 8055 8142 3851 7829 2030 0037 7112 2195 2734 6835',
+'2026-11-29|7010 2471 5437 2804 5547 4838 8474 5348 3642 9802 2405 4836 9826 7735 4975 7240 4188 7127 2180 1246 6486 2906 1314',
+'2026-11-28|9389 7430 7327 7147 2313 0533 4818 9592 0859 4551 3811 0815 9782 8303 6185 9181 0263 8984 0996 0530 4592 7633 2720',
+'2026-11-27|6782 3335 0957 7411 6638 2649 9239 6024 5733 7070 9995 8426 9516 6384 5608 0870 7802 0532 1584 0630 1890 9315 4496',
+'2026-11-26|9685 2261 5556 5669 2535 1981 4270 5525 3333 1187 9296 1709 9857 9897 4987 9018 5766 5908 7288 9288 0818 2173 0604'];
+function fromJSON(j){
+  var r=j.data.results;
+  D=r.slice(0,20).map(function(x){return{label:x.date,n:[x.first,x.second,x.third].concat(x.special,x.consolation)}});
+  save();render();
+}
+function auto(){
+  $('as').textContent='抓取中…';
+  (window.Android?new Promise(function(ok,no){setTimeout(function(){try{ok(JSON.parse(Android.fetch(API)))}catch(e){no(e)}},30)}):fetch(API).then(function(r){return r.json()})).then(function(j){
+    fromJSON(j);$('as').textContent='已从 4dlivetoday.com 更新（实时）';
+  }).catch(function(){
+    D=SNAP.map(function(s){var p=s.split('|');return{label:p[0],n:p[1].split(' ')}});
+    save();render();
+    $('as').textContent='网页环境无法联网抓取，已载入内置数据（20期，截至 2026-12-15）。装成APK后点此键可实时更新。';
+  });
+}
+var LAST=[];
+function perms(s){var o={};(function r(a,b){if(!a.length){o[b]=1;return}for(var i=0;i<a.length;i++)r(a.slice(0,i).concat(a.slice(i+1)),b+a[i])})(s.split(''),'');return Object.keys(o)}
+[].forEach.call(document.querySelectorAll('button[data-k]'),function(b){
+  b.onclick=function(){var o=LAST[+b.dataset.k];if(o)$('pn').value=o.s;else $('pr').textContent='请先在③点“开始分析”。'};
+});
+$('pgo').onclick=function(){
+  var s=($('pn').value||'').trim();
+  if(!/^\d{4}$/.test(s)){$('pr').textContent='请输入4位数字。';return}
+  if(D.length<3){$('pr').textContent='至少需要 3 期数据。';return}
+  var a=all(),f=freq(),tot=a.length,seen={};a.forEach(function(x){seen[x]=1});
+  var P=perms(s),n=P.length,want=+$('pk').value,N=Math.min(want,n);
+  var rows=P.map(function(x){
+    var pp=[0,1,2,3].map(function(p){return(f[p][+x[p]]+1)/(tot+10)});
+    var near=0;a.forEach(function(y){var m=0;for(var p=0;p<4;p++)if(y[p]==x[p])m++;if(m>=3)near++});
+    var u=new Set(x.split('')).size;
+    return{s:x,pp:pp,j:pp[0]*pp[1]*pp[2]*pp[3],t:pp[0]+pp[1]+pp[2]+pp[3],rk:1-Math.min(1,risk(x)/.6),uni:Math.max(0,(u/4)*.5+Math.max(0,1-near/6)*.5-(seen[x]?.3:0))};
+  });
+  var mn=Math.min.apply(null,rows.map(function(r){return r.t})),mx=Math.max.apply(null,rows.map(function(r){return r.t})),rg=(mx-mn)||1;
+  rows.forEach(function(r){r.tr=(r.t-mn)/rg;r.sc=r.tr*.4+r.rk*.3+r.uni*.3});
+  rows.sort(function(x,y){return y.sc-x.sc});
+  rows=rows.slice(0,N);
+  var nA=Math.ceil(N*.25),nB=Math.ceil(N*.35);if(nA+nB>N)nB=N-nA;var nC=N-nA-nB;
+  var W={A:.5,B:.3,C:.2},cnt={A:nA,B:nB,C:nC},sw=0;
+  ['A','B','C'].forEach(function(k){if(cnt[k])sw+=W[k]});
+  var B=Math.max(0,+$('pb').value||0),pc=function(x){return Math.round(x*100)};
+  var h='<p>'+s+' 共有 <b>'+n+'</b> 种不同排列'+(want>n?'，不足'+want+'注，已按'+n+'注计算':'')+'。已按综合分排名，取前 '+N+' 注：</p>';
+  rows.forEach(function(r,i){
+    var k=i<nA?'A':(i<nA+nB?'B':'C'),stake=B*(W[k]/cnt[k])/sw;
+    h+='<div class="row" style="align-items:flex-start"><div><div class="m">#'+(i+1)+' · '+k+'档</div><div class="n" style="font-size:24px">'+r.s+'</div></div>'+
+      '<div class="m" style="text-align:right">逐位 '+r.pp.map(function(x){return(x*100).toFixed(1)+'%'}).join(' / ')+'<br>历史概率 '+(r.j/1e-4).toFixed(2)+'×均值<br>综合分 '+pc(r.sc)+'（趋势'+pc(r.tr)+' 安全'+pc(r.rk)+' 独特'+pc(r.uni)+'）<br>建议下注 <b>'+stake.toFixed(1)+'</b></div></div>';
+  });
+  h+='<p class="m">分层：A档（前25%）占预算50%，B档（接下来35%）占30%，C档占20%，同档均分。逐位概率=该位该数字在近'+D.length+'期的出现频率（已平滑）。</p>';
+  h+='<p class="m">提醒：真实开奖里每个排列的概率完全相同。买N个排列，头奖概率约 '+N+'/10000，与排名无关；排名只是历史趋势，不是预测。</p>';
+  $('pr').innerHTML=h;
+};
+$('auto').onclick=auto;
+$('dc').onchange=function(){stats()};
+render();
+if(!D.length)auto();
+</script>
+</body>
+</html>

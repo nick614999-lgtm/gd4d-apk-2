@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>4D 号码分析（30期）</title>
+<meta name="claude:search" content="多彩种4D号码分析工具：万能、大马彩、Toto、新加坡4D、9 Lotto、GD Lotto。抓取最近30期（每期23个号码），做加权频率、遗漏、结构、三维评分选号，并提供滚动回测、实盘记录、命中概率、期望回报和预算上限。仅供娱乐参考。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a64;--ac:#b3261e;--bd:#e2e0d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151514;--card:#212120;--tx:#eeede8;--mut:#9c9b94;--ac:#ff8a80;--bd:#34332f}}
+:root[data-theme="dark"]{--bg:#151514;--card:#212120;--tx:#eeede8;--mut:#9c9b94;--ac:#ff8a80;--bd:#34332f}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding:12px}
+h1{font-size:19px;margin:4px 0 10px}h2{font-size:15px;margin:0 0 8px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+textarea,input,select{box-sizing:border-box;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:15px}
+textarea{width:100%;height:70px;margin-top:6px}
+input{width:90px}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 12px;font-size:14px;margin:4px 4px 0 0}
+button.s{background:var(--bd);color:var(--tx)}
+button.on{outline:3px solid var(--tx)}
+.m{color:var(--mut);font-size:13px}.ok{color:#2e7d32}.bad{color:var(--ac)}
+.n{font:700 26px/1 ui-monospace,Menlo,monospace;letter-spacing:3px;color:var(--ac)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
+.g{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+</style>
+</head>
+<body>
+<h1>4D 号码分析（30期）</h1>
+
+<div class="c">
+<h2>A. 数据：选一个彩种自动抓取</h2>
+<div id="ops"></div>
+<div id="ds" class="m">请点上面一个彩种。</div>
+<textarea id="tx" placeholder="抓取不了时，把接口返回的 JSON 整段粘贴到这里"></textarea>
+<button class="s" id="imp">导入JSON</button>
+</div>
+
+<div class="c">
+<h2>B. 选号分析</h2>
+<button id="bgo">开始选号</button>
+<div id="br" class="m"></div>
+</div>
+
+<div class="c">
+<h2>C. 真实验证</h2>
+<button id="bt">滚动回测</button><button id="st">稳定性检查</button><button id="lg">记录本次推荐</button>
+<div id="cr" class="m"></div>
+<div class="g"><input id="ar" placeholder="粘贴开奖号码（可全部23个）" style="width:100%"><button class="s" id="sc">记录结果并核对</button><button class="s" id="ex">导出CSV</button></div>
+<div id="lr" class="m"></div>
+</div>
+
+<div class="c">
+<h2>D. 概率与预算</h2>
+<div class="g"><input id="pn" inputmode="numeric" maxlength="4" placeholder="号码 如1234"><button class="s" id="p1">取推荐1</button></div>
+<div class="m">每1元的赔付（头奖/二奖/三奖/特别奖/安慰奖）</div>
+<div class="g"><input id="y1" value="2500" style="width:62px"><input id="y2" value="1000" style="width:62px"><input id="y3" value="500" style="width:62px"><input id="y4" value="180" style="width:62px"><input id="y5" value="60" style="width:62px"></div>
+<div class="g"><span class="m">每注本金</span><input id="us" value="1"><span class="m">总资金</span><input id="cp" value="1000"><span class="m">上限%</span><input id="rt" value="2" style="width:50px"></div>
+<button id="dgo">计算概率与预算</button>
+<div id="dr" class="m"></div>
+</div>
+
+<div class="c">
+<h2>E. 排列组合（Permutation）分析</h2>
+<div class="m">输入4位号码，列出全部不同排列（24/12/6/4注），按评分排名并分层分配预算。</div>
+<div class="g"><input id="qn" inputmode="numeric" maxlength="4" placeholder="号码 如1234"><button class="s" id="q1">推荐1</button><button class="s" id="q2">推荐2</button><button class="s" id="q3">推荐3</button></div>
+<div class="g"><span class="m">下注</span><select id="qk"><option value="4">4注</option><option value="6">6注</option><option value="12">12注</option><option value="24" selected>24注</option></select><span class="m">总预算</span><input id="qb" value="100" style="width:80px"></div>
+<button id="qgo">计算排列</button>
+<div id="qr" class="m"></div>
+</div>
+
+<p class="m">数据来源：4dlivetoday.com（CC BY 4.0）。声明：每期开奖相互独立，历史统计无法提高中奖概率，期望回报通常为负。本工具仅供整理号码与娱乐参考，请理性购彩。</p>
+
+<script>
+var OPS=[['magnum','万能 Magnum 4D'],['damacai','大马彩 Da Ma Cai'],['toto','Toto Sports Toto'],['sg','新加坡 4D'],['9lotto','9 Lotto'],['gd','GD Lotto']];
+var BASE='https://4dlivetoday.com/api/v1/operators/',DR={},cur=null,PICKS=[];
+function $(i){return document.getElementById(i)}
+function pad(s){return('0000'+String(s==null?'':s).replace(/\D/g,'')).slice(-4)}
+function sum(a){return a.reduce(function(x,y){return x+y},0)}
+function hits(a,b){var m=0;for(var p=0;p<4;p++)if(a[p]==b[p])m++;return m}
+
+/* ---------- A. 数据 ---------- */
+function load_draws(j,limit){
+  limit=limit||30;
+  var r=(j.data&&j.data.results)||j.results||[];
+  var a=r.map(function(x){return{date:String(x.date||''),first:pad(x.first),all:[x.first,x.second,x.third].concat(x.special||[],x.consolation||[]).filter(Boolean).map(pad)}});
+  a.sort(function(x,y){return x.date<y.date?-1:x.date>y.date?1:0});
+  return a.slice(-limit);
+}
+function to_arr(d){return d.map(function(x){return(x.all.length?x.all:[x.first]).map(function(t){return t.split('').map(Number)})})}
+function flat(A){return A.reduce(function(a,b){return a.concat(b)},[])}
+function validate_draws(d,min_draws){
+  min_draws=min_draws||30;var m=[],ok=true;
+  if(d.length<min_draws){ok=false;m.push('只有'+d.length+'期，不足'+min_draws+'期')}
+  d.forEach(function(x){if(!/^\d{4}$/.test(x.first)){ok=false;m.push(x.date+' 头奖不是4位数字')}if(x.all.length!=23){ok=false;m.push(x.date+' 只有'+x.all.length+'个号码（应为23）')}});
+  var seen={};d.forEach(function(x){if(seen[x.date]){ok=false;m.push('重复日期 '+x.date)}seen[x.date]=1});
+  var t=d.map(function(x){return Date.parse(x.date)}).filter(function(v){return v==v});
+  if(t.length>2){
+    var g=[];for(var i=1;i<t.length;i++)g.push((t[i]-t[i-1])/864e5);
+    var md=g.slice().sort(function(a,b){return a-b})[g.length>>1];
+    g.forEach(function(v,i){if(v>md*2.5+1){ok=false;m.push('疑似缺期：'+d[i].date+' 到 '+d[i+1].date+'（间隔'+v+'天）')}});
+  }
+  return{ok:ok,msgs:m};
+}
+function getJSON(u){
+  return window.Android?new Promise(function(ok,no){setTimeout(function(){try{ok(JSON.parse(Android.fetch(u)))}catch(e){no(e)}},30)}):fetch(u).then(function(r){return r.json()});
+}
+function showStatus(){
+  var d=DR[cur]||[];if(!d.length){$('ds').textContent='还没有数据。';return}
+  var v=validate_draws(d,30),nm=(OPS.filter(function(o){return o[0]==cur})[0]||[0,'手动导入'])[1];
+  $('ds').innerHTML='<b>'+nm+'</b>：'+d.length+'期（'+d[0].date+' 至 '+d[d.length-1].date+'）<br><span class="'+(v.ok?'ok':'bad')+'">'+(v.ok?'质检通过：满30期、每期23个号码、全是4位数字、无重复、无缺期':'质检提示：'+v.msgs.join('；'))+'</span>';
+}
+function loadOp(code){
+  cur=code;$('ds').textContent='抓取中…';
+  [].forEach.call(document.querySelectorAll('#ops button'),function(b){b.className=b.dataset.k==code?'on':''});
+  getJSON(BASE+code+'?limit=30').then(function(j){DR[code]=load_draws(j,30);showStatus()}).catch(function(){
+    $('ds').innerHTML='<span class="bad">抓取失败。</span>网页预览不能联网，请用安装好的App；或把接口返回的JSON粘贴到下面导入。';
+  });
+}
+$('ops').innerHTML=OPS.map(function(o){return'<button data-k="'+o[0]+'">'+o[1]+'</button>'}).join('');
+[].forEach.call(document.querySelectorAll('#ops button'),function(b){b.onclick=function(){loadOp(b.dataset.k)}});
+$('imp').onclick=function(){
+  try{var d=load_draws(JSON.parse($('tx').value),30);if(!d.length)throw 0;cur=cur||'manual';DR[cur]=d;showStatus()}
+  catch(e){$('ds').innerHTML='<span class="bad">JSON无法识别。</span>'}
+};
+
+/* ---------- B. 选号分析 ---------- */
+function weighted_freq(A,half){
+  half=half||10;var n=A.length,sw=0,f=[0,1,2,3].map(function(){return Array(10).fill(0)});
+  A.forEach(function(rows,i){var w=Math.pow(.5,(n-1-i)/half);rows.forEach(function(r){sw+=w;r.forEach(function(d,p){f[p][d]+=w})})});
+  return f.map(function(row){return row.map(function(v){return v/sw})});
+}
+function gap_table(A){
+  var n=A.length,g=[0,1,2,3].map(function(){return Array(10).fill(n)});
+  for(var p=0;p<4;p++)for(var d=0;d<10;d++)for(var i=n-1;i>=0;i--)if(A[i].some(function(r){return r[p]==d})){g[p][d]=n-1-i;break}
+  return g;
+}
+function structure_profile(A){
+  var R=flat(A),s=R.map(sum).sort(function(a,b){return a-b}),n=s.length,od=[0,0,0,0,0];
+  R.forEach(function(r){od[r.filter(function(x){return x%2}).length]++});
+  return{lo:s[Math.floor(n*.1)],hi:s[Math.min(n-1,Math.floor(n*.9))],odd:od.map(function(v){return v/n})};
+}
+function ctxOf(A){return{arr:A,all:flat(A),rec:flat(A.slice(-10)),wf:weighted_freq(A,10),gap:gap_table(A),prof:structure_profile(A)}}
+function score_number(s,c){
+  var d=s.split('').map(Number),a=c.all,n=c.arr.length,pen=0,cnt={};
+  d.forEach(function(x){cnt[x]=(cnt[x]||0)+1});
+  var mc=Math.max.apply(null,Object.keys(cnt).map(function(k){return cnt[k]}));
+  pen+=mc>=3?.5:(mc==2?.1:0);
+  var up=0,dn=0;for(var i=0;i<3;i++){if(d[i+1]-d[i]==1)up++;if(d[i]-d[i+1]==1)dn++}
+  if(up>=2||dn>=2)pen+=.25;
+  var sm=sum(d);if(sm<c.prof.lo||sm>c.prof.hi)pen+=.15;
+  if(c.prof.odd[d.filter(function(x){return x%2}).length]<.1)pen+=.1;
+  if(a.some(function(r){return hits(r,d)==4}))pen+=.3;
+  pen+=Math.min(.3,.1*c.rec.filter(function(r){return hits(r,d)>=3}).length);
+  var risk=1-Math.min(1,pen),t1=0,t2=0;
+  for(var p=0;p<4;p++){t1+=c.wf[p][d[p]]/Math.max.apply(null,c.wf[p]);t2+=c.gap[p][d[p]]/n}
+  var trend=.7*t1/4+.3*t2/4;
+  var mo=sum(a.map(function(r){return hits(r,d)/4}))/a.length,uni=1-Math.min(1,mo/.2);
+  return{s:s,risk:risk,trend:trend,uni:uni,tot:.4*risk+.35*trend+.25*uni};
+}
+function pick_top3(c){
+  var top=c.wf.map(function(row){return row.map(function(v,i){return[i,v]}).sort(function(x,y){return y[1]-x[1]}).slice(0,5).map(function(x){return x[0]})});
+  var cand=[];
+  top[0].forEach(function(a){top[1].forEach(function(b){top[2].forEach(function(e){top[3].forEach(function(f){cand.push(''+a+b+e+f)})})})});
+  var sc=cand.map(function(s){return score_number(s,c)}).sort(function(x,y){return y.tot-x.tot}).slice(0,Math.ceil(cand.length*.25));
+  var out=[];
+  sc.forEach(function(o){if(out.length<3&&out.every(function(q){return hits(q.s,o.s)<=2}))out.push(o)});
+  return out;
+}
+function curArr(min){
+  var d=DR[cur]||[];
+  if(d.length<(min||8)){return null}
+  return to_arr(d);
+}
+$('bgo').onclick=function(){
+  var arr=curArr(8);if(!arr){$('br').textContent='请先在A选一个彩种并取得数据（至少8期）。';return}
+  var c=ctxOf(arr),nm=['千','百','十','个'];
+  var hot=c.wf.map(function(row,p){var o=row.map(function(v,i){return[i,v]}).sort(function(x,y){return y[1]-x[1]});return nm[p]+'位 热'+o.slice(0,3).map(function(x){return x[0]}).join(',')});
+  var gp=c.gap.map(function(row,p){var mx=Math.max.apply(null,row);return nm[p]+'位 最久未出：'+row.map(function(v,i){return v==mx?i:''}).join('')+'('+mx+'期)'});
+  PICKS=pick_top3(c);
+  var pc=function(x){return Math.round(x*100)};
+  $('br').innerHTML='<p>'+arr.length+'期×23个号码，半衰期10期。<br>'+hot.join('；')+'<br>'+gp.join('；')+'<br>和值正常范围 '+c.prof.lo+'–'+c.prof.hi+'，奇数个数占比 '+c.prof.odd.map(function(v,i){return i+'个:'+pc(v)+'%'}).join(' ')+'</p>'+
+   PICKS.map(function(o,i){return'<div class="row"><div><div>推荐 '+(i+1)+'</div><div class="n">'+o.s+'</div></div><div style="text-align:right">综合 '+pc(o.tot)+'<br>风险 '+pc(o.risk)+' 趋势 '+pc(o.trend)+'<br>独特 '+pc(o.uni)+'</div></div>'}).join('');
+};
+
+/* ---------- C. 真实验证 ---------- */
+var _bl=null;
+function rnd4(){return[0,0,0,0].map(function(){return Math.floor(Math.random()*10)})}
+function baseline(){
+  if(_bl!=null)return _bl;var t=0,N=1500;
+  for(var i=0;i<N;i++){var p=rnd4(),b=0;for(var k=0;k<23;k++)b=Math.max(b,hits(p,rnd4()));t+=b}
+  return _bl=t/N;
+}
+function best(s,rows){var d=s.split('').map(Number);return Math.max.apply(null,rows.map(function(r){return hits(r,d)}))}
+function backtest(A,o){
+  o=o||{};var w=o.warmup||15,st=o.step||1,runs=0,sb=0,sa=0,np=0,ge3=0,ex=0;
+  for(var t=w;t<A.length;t+=st){
+    var ps=pick_top3(ctxOf(A.slice(0,t))),hs=ps.map(function(p){return best(p.s,A[t])});
+    runs++;np+=hs.length;sb+=Math.max.apply(null,hs.concat(0));sa+=sum(hs);
+    if(hs.some(function(h){return h>=3}))ge3++;if(hs.some(function(h){return h==4}))ex++;
+  }
+  return{runs:runs,avgBest:runs?sb/runs:0,avgEach:np?sa/np:0,ge3:ge3,exact:ex};
+}
+function stability_check(arr){var h=Math.floor(arr.length/2);return{a:backtest(arr.slice(0,h),{warmup:7}),b:backtest(arr.slice(h),{warmup:7})}}
+function fmtBT(r){return r.runs+'次：每注对当期23个号码的最高命中 '+r.avgEach.toFixed(2)+' 位（纯随机约'+baseline().toFixed(2)+'），至少中3位 '+r.ge3+' 次，4位全中 '+r.exact+' 次'}
+$('bt').onclick=function(){var a=curArr(16);$('cr').textContent=a?'回测（预热15期，每次推进1期）共 '+fmtBT(backtest(a,{warmup:15,step:1}))+'。样本很小，仅供参考。':'数据不足16期。'};
+$('st').onclick=function(){var a=curArr(16);if(!a){$('cr').textContent='数据不足16期。';return}var r=stability_check(a);$('cr').innerHTML='前半段 '+fmtBT(r.a)+'<br>后半段 '+fmtBT(r.b)+'<br>两段差异基本是噪声。'};
+function logGet(){try{return JSON.parse(localStorage.getItem('pick_log')||'[]')}catch(e){return[]}}
+function log_and_score(op,picks,actual){
+  var l=logGet();
+  if(picks)l.push({op:op,t:new Date().toISOString().slice(0,10),picks:picks,res:null,hit:null});
+  if(actual){var rows=actual.map(function(x){return x.split('').map(Number)});
+    l.forEach(function(e){if(e.op==op&&e.res==null){e.res=actual;e.hit=e.picks.map(function(p){return best(p,rows)})}})}
+  try{localStorage.setItem('pick_log',JSON.stringify(l))}catch(e){}
+  return l;
+}
+function showLog(l){
+  l=l||logGet();
+  $('lr').innerHTML=l.length?l.slice(-8).reverse().map(function(e){return'<div>'+e.t+' '+e.op+'：'+e.picks.join(' ')+(e.res?' → 对'+e.res.length+'个开奖号码，最高命中位数 '+e.hit.join('/')+(e.hit.indexOf(4)>=0?'（有全中！）':''):' → 待开奖')+'</div>'}).join(''):'还没有记录。';
+}
+$('lg').onclick=function(){if(!PICKS.length){$('lr').textContent='请先在B点“开始选号”。';return}showLog(log_and_score(cur,PICKS.map(function(o){return o.s})))};
+$('sc').onclick=function(){var v=$('ar').value.match(/\d{4}/g);if(!v){$('lr').textContent='请粘贴开奖号码（可一次粘贴全部23个）。';return}showLog(log_and_score(cur,null,v))};
+$('ex').onclick=function(){var l=logGet();$('lr').innerHTML='<textarea style="height:110px">'+['op,date,picks,result,hits'].concat(l.map(function(e){return[e.op,e.t,e.picks.join(' '),e.res?e.res.join(' '):'',e.hit?e.hit.join('/'):''].join(',')})).join('\n')+'</textarea>'};
+showLog();
+
+/* ---------- D. 概率与预算 ---------- */
+function perms(s){var o={};(function r(a,b){if(!a.length){o[b]=1;return}for(var i=0;i<a.length;i++)r(a.slice(0,i).concat(a.slice(i+1)),b+a[i])})(s.split(''),'');return Object.keys(o)}
+function hit_prob_big(n){return n*23/10000}
+function hit_prob_box(k){return k/10000}
+function expected_value(pay){var c=[1,1,1,10,10];return sum(c.map(function(n,i){return n*pay[i]}))/10000-1}
+function budget_guard(cap,ratio){return cap*(ratio==null?.02:ratio)}
+$('p1').onclick=function(){if(PICKS[0])$('pn').value=PICKS[0].s};
+$('dgo').onclick=function(){
+  var s=$('pn').value.trim();if(!/^\d{4}$/.test(s)){$('dr').textContent='请输入4位号码。';return}
+  var pay=[1,2,3,4,5].map(function(i){return+$('y'+i).value||0}),us=+$('us').value||1,cp=+$('cp').value||0,rt=(+$('rt').value||2)/100;
+  var k=perms(s).length,ev=expected_value(pay),cap=budget_guard(cp,rt),lines=Math.floor(cap/us);
+  var pct=function(x){return(x*100).toFixed(2)+'%'};
+  $('dr').innerHTML='<p>'+s+' 共 <b>'+k+'</b> 种不同排列。<br>大彩：买这1个号码，任一奖项命中概率 '+pct(hit_prob_big(1))+'；若买'+k+'个排列则 '+pct(hit_prob_big(k))+'。<br>盒子投注押头奖（'+k+'种排列）命中概率 '+pct(hit_prob_box(k))+'。<br>期望回报：每1元本金平均 '+(ev>=0?'+':'')+ev.toFixed(3)+' 元（'+(ev<0?'长期是亏损':'高于本金')+'）。<br>单期投注上限：总资金 '+cp+' × '+(rt*100)+'% = <b>'+cap.toFixed(2)+'</b>，按每注 '+us+' 最多买 '+lines+' 注，期望亏损约 '+(Math.max(0,-ev)*cap).toFixed(2)+'。</p>';
+};
+
+/* ---------- E. 排列组合 ---------- */
+[1,2,3].forEach(function(k){$('q'+k).onclick=function(){if(PICKS[k-1])$('qn').value=PICKS[k-1].s;else $('qr').textContent='请先在B点“开始选号”。'}});
+$('qgo').onclick=function(){
+  var s=$('qn').value.trim();if(!/^\d{4}$/.test(s)){$('qr').textContent='请输入4位号码。';return}
+  var arr=curArr(8);if(!arr){$('qr').textContent='请先在A选一个彩种并取得数据（至少8期）。';return}
+  var c=ctxOf(arr),P=perms(s),n=P.length,N=Math.min(+$('qk').value,n),B=Math.max(0,+$('qb').value||0),pc=function(x){return Math.round(x*100)};
+  var rows=P.map(function(x){var o=score_number(x,c);o.pp=[0,1,2,3].map(function(p){return c.wf[p][+x[p]]});o.j=o.pp[0]*o.pp[1]*o.pp[2]*o.pp[3];return o}).sort(function(a,b){return b.tot-a.tot}).slice(0,N);
+  var nA=Math.ceil(N*.25),nB=Math.ceil(N*.35);if(nA+nB>N)nB=N-nA;var cnt={A:nA,B:nB,C:N-nA-nB},W={A:.5,B:.3,C:.2},sw=0;
+  ['A','B','C'].forEach(function(k){if(cnt[k])sw+=W[k]});
+  var h='<p>'+s+' 共 <b>'+n+'</b> 种不同排列'+(+$('qk').value>n?'，不足'+$('qk').value+'注，按'+n+'注计算':'')+'，按综合分排名取前 '+N+' 注：</p>';
+  rows.forEach(function(o,i){
+    var k=i<nA?'A':(i<nA+nB?'B':'C'),st=B*(W[k]/cnt[k])/sw;
+    h+='<div class="row"><div><div>#'+(i+1)+' · '+k+'档</div><div class="n" style="font-size:22px">'+o.s+'</div></div><div style="text-align:right">逐位 '+o.pp.map(function(x){return(x*100).toFixed(1)+'%'}).join(' / ')+'<br>历史概率 '+(o.j/1e-4).toFixed(2)+'×均值<br>综合 '+pc(o.tot)+'（风险'+pc(o.risk)+' 趋势'+pc(o.trend)+' 独特'+pc(o.uni)+'）<br>建议下注 <b>'+st.toFixed(1)+'</b></div></div>';
+  });
+  h+='<p>分层：A档（前25%）占预算50%，B档（接下来35%）占30%，C档占20%，同档均分。真实开奖里每个排列概率完全相同，买N个排列头奖概率约 '+N+'/10000，排名只是历史趋势，不是预测。</p>';
+  $('qr').innerHTML=h;
+};
+</script>
+</body>
+</html>
